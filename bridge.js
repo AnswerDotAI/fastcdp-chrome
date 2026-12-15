@@ -1,6 +1,6 @@
 // Isolated-world content script. The relay socket to this solveit server is opened here, not in the
 // service worker: from the page it's same-site, so Chrome sends the SameSite=Lax session cookie that
-// the relay needs on hosted solveit. Frames pass to and from the worker over a runtime port.
+// /rusty/api/wsx needs on hosted solveit. Frames pass to and from the worker over a runtime port.
 function connect() {
   const port = chrome.runtime.connect({name: 'relay'})
   let ws = null

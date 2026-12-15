@@ -13,7 +13,7 @@ Chrome extension that lets [fastcdp](https://github.com/AnswerDotAI/fastcdp) dri
 The extension finds its peers two ways, both zero-config:
 
 - **Local kernels**: it checks `http://127.0.0.1:34654` every few seconds with a quiet HTTP probe, and connects to any fastcdp listener there, such as `ExtCDP.listen()`. Override via the service worker console: `chrome.storage.local.set({localPorts: [34654], localToken: 's3cret'})` (the token, if set, must match the one passed to `ExtCDP.listen`).
-- **Solveit relays**: each open solveit page connects to the service worker, and the first page from each solveit server opens that server's `/rusty/api/wsx?chan=cdp` relay websocket. Solveit exposes Rustygate's `/api/wsx` relay at this path. The socket opens from the page to use its existing browser session. The service worker turns away other pages from the same server, and those pages retry every 3 seconds. When the first page closes, the next page to retry takes over the relay. A localhost solveit and a solve.it.com instance can be driven at the same time, each through its own relay. The relay doesn't run on the `solve.it.com` dashboard.
+- **Solveit relays**: each open solveit page connects to the service worker, and the first page from each solveit server opens that server's `/rusty/api/wsx?chan=cdp` relay websocket. On hosted solveit, `/rusty/api/wsx` accepts a browser websocket only if it carries the `_solveit` session cookie. Chrome sends that cookie when a solveit page opens the websocket, but not when the service worker does. The service worker turns away other pages from the same server, and those pages retry every 3 seconds. When the first page closes, the next page to retry takes over the relay. A localhost solveit and a solve.it.com instance can be driven at the same time, each through its own relay. The relay doesn't run on the `solve.it.com` dashboard.
 
 Either mode can be switched off from the extension's options page (right-click the icon, Options). Re-enabling a mode reconnects within a few seconds. Disabling local kernels closes their connections immediately. Disabling Solveit relays stops new relays from opening, but a relay that is already open stays open until its page closes or reloads.
 
@@ -27,7 +27,7 @@ Three scripts:
 
 ## CDP frame protocol
 
-Kernel code normally uses [fastcdp](https://github.com/AnswerDotAI/fastcdp)'s `ExtCDP`, which owns this protocol. Inside Solveit, [solvelink](https://github.com/AnswerDotAI/solvelink) connects to Rustygate's `/api/wsx?chan=cdp` relay. Frames are JSON dicts relayed verbatim by the server.
+Kernel code normally uses [fastcdp](https://github.com/AnswerDotAI/fastcdp)'s `ExtCDP`, which owns this protocol; inside Solveit, [solvecdp](https://github.com/AnswerDotAI/solvecdp) binds it to a dialoghelper `Channel`. Frames are JSON dicts relayed verbatim by the solveit server.
 
 Requests carry an `id`, which the reply echoes: `{id, result}` on success, `{id, error}` on failure. A request with a `method` is a CDP command, executed against the tab given by `tabId`:
 
