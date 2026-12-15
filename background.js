@@ -124,7 +124,7 @@ chrome.debugger.onEvent.addListener((source, method, params) => {
 
 chrome.debugger.onDetach.addListener((source) => { attached.delete(source.tabId || source.targetId) })
 
-// -- Solveit relays carried by tabs: the first solveit tab per origin carries that origin's /wsx socket,
+// -- Solveit relays carried by tabs: the first solveit tab per origin carries that origin's relay socket,
 // so each command runs once. Other tabs are turned away and retry, taking over when the carrier closes.
 const carriers = new Map()   // origin -> the carrying tab's port
 
